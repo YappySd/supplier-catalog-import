@@ -1,0 +1,42 @@
+# Режим браузера: страницы открываются в Chromium (Playwright), потом работают обычные селекторы.
+# Нужен, когда товары рисует JavaScript, а JSON-API найти не удалось.
+# Установка: pip install playwright && playwright install chromium
+name = "ТехноОпт (демо, браузер)"
+
+[source]
+type = "browser"
+start_urls = ["http://127.0.0.1:8765/catalog/"]
+category_links = "nav.categories a"
+max_pages = 20
+
+[source.browser]
+pages = 2                                           # сколько вкладок одновременно
+wait_for = "a.product-card__link, h1.product__title" # ждать, пока появится список или карточка
+timeout = 20
+
+[source.listing]
+item_link = "a.product-card__link"
+next_page = "a.pagination__next"
+
+[source.product]
+name = "h1.product__title"
+sku = { css = ".product__sku", regex = 'Артикул:\s*(\S+)' }
+price = ".product__price .price-current"
+old_price = ".product__price .price-old"
+stock = ".product__stock"
+description = { css = ".product__description", html = true }
+images = { css = ".gallery__item", attr = "data-full", all = true }
+category = { css = ".breadcrumbs a", all = true, skip = 2 }
+brand = { spec = "Бренд" }
+
+[source.product.specs]
+rows = "table.specs tr"
+exclude = ["Бренд"]
+
+[pricing]
+rates = { UAH = 1.0, USD = 41.5 }
+markup_percent = 30
+rounding = "up_to_9"
+
+[output]
+dir = "output/demo_browser"

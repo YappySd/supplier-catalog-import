@@ -1,0 +1,47 @@
+# Тот же поставщик, но через его JSON-API. Так работают многие сайты на React/Vue:
+# в DevTools → Network видно запрос, который отдаёт товары JSON-ом. Это быстрее и надёжнее HTML.
+name = "ТехноОпт (демо, API)"
+
+[source]
+type = "api"
+start_urls = ["http://127.0.0.1:8765/api/products?page=1"]
+max_pages = 50
+
+[source.api]
+items = "items"                # где в ответе список товаров
+next = "next"                  # ссылка на следующую страницу (null — конец)
+
+[source.api.fields]
+url = "url"
+sku = "id"
+name = "title"
+price = "price.amount"
+currency = "price.currency"
+old_price = "old_price"
+stock = "availability.text"
+brand = "brand"
+category = "category_path"
+description = "description_html"
+images = "media[].url"
+specs = "attributes"
+
+[source.api.specs]
+name = "name"
+value = "value"
+
+[http]
+concurrency = 4
+delay = 0.05
+
+[pricing]
+rates = { UAH = 1.0, USD = 41.5 }
+markup_percent = 30
+category_markup = { "Кабелі" = 45, "Навушники" = 35 }
+rounding = "up_to_9"
+
+[images]
+download = false
+
+[output]
+dir = "output/demo_api"
+formats = ["prom", "opencart"]

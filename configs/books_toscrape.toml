@@ -1,0 +1,54 @@
+# Публичный учебный сайт для парсинга https://books.toscrape.com (1000 книг, 50 категорий).
+# Цены в фунтах — переводим в гривну по курсу из rates.
+name = "Books to Scrape"
+
+[source]
+type = "html"
+start_urls = ["https://books.toscrape.com/index.html"]
+category_links = ".side_categories ul li ul li a"
+max_pages = 60
+
+[source.listing]
+item_link = "article.product_pod h3 a"
+next_page = "li.next a"
+
+[source.product]
+name = ".product_main h1"
+sku = { css = "table.table-striped tr:nth-child(1) td" }      # UPC
+price = ".product_main p.price_color"
+stock = ".product_main p.availability"                       # «In stock (22 available)»
+description = { css = "#product_description + p", html = true }
+images = { css = "#product_gallery img", attr = "src", all = true }
+category = { css = "ul.breadcrumb li a", all = true, skip = 2 } # Home, Books, <категория>
+
+[source.product.specs]
+rows = "table.table-striped tr"
+name = "th"
+value = "td"
+split_units = false
+exclude = ["UPC", "Price (excl. tax)", "Price (incl. tax)", "Tax", "Availability"]
+
+[http]
+concurrency = 4
+delay = 0.3
+
+[pricing]
+supplier_currency = "auto"
+rates = { GBP = 52.0, UAH = 1.0 }        # курс фунта задайте свой
+markup_percent = 20
+rounding = "up_to_9"
+
+[images]
+download = true
+max_side = 800
+
+[output]
+dir = "output/books"
+formats = ["prom", "opencart"]
+
+[output.prom]
+group_root = "Книги"
+language = "uk"
+
+[output.opencart]
+image_dir = "catalog/books"

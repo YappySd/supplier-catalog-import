@@ -1,0 +1,61 @@
+# Демо-поставщик «ТехноОпт» (python -m demo_site.server). Обычный HTML-сайт.
+name = "ТехноОпт (демо)"
+
+[source]
+type = "html"
+start_urls = ["http://127.0.0.1:8765/catalog/"]
+category_links = "nav.categories a"      # со стартовой страницы берём все категории
+max_pages = 20                           # страниц пагинации в одной категории
+sku_prefix = ""                          # например "TO-", чтобы не пересекаться с другими поставщиками
+
+[source.listing]
+item_link = "a.product-card__link"       # ссылка на карточку в списке
+next_page = "a.pagination__next"         # кнопка «Далі»
+
+[source.product]
+name = "h1.product__title"
+sku = { css = ".product__sku", regex = 'Артикул:\s*(\S+)' }
+price = ".product__price .price-current"
+old_price = ".product__price .price-old"
+stock = ".product__stock"
+description = { css = ".product__description", html = true }
+images = { css = ".gallery__item", attr = "data-full", all = true }
+category = { css = ".breadcrumbs a", all = true, skip = 2 }   # без «Головна» и «Каталог»
+brand = { spec = "Бренд" }                                     # из таблицы характеристик
+
+[source.product.specs]
+rows = "table.specs tr"
+name = "th"
+value = "td"
+exclude = ["Бренд", "Гарантія"]          # бренд уходит в «Производитель», гарантия не нужна
+
+[http]
+concurrency = 6
+delay = 0.05
+retries = 3
+
+[pricing]
+supplier_currency = "auto"               # по знаку: «грн» или «$»
+rates = { UAH = 1.0, USD = 41.5 }        # курс доллара задайте свой
+markup_percent = 30
+category_markup = { "Кабелі" = 45, "Навушники" = 35 }
+rounding = "up_to_9"                     # 1234 → 1239
+
+[images]
+download = true
+max_side = 1200
+quality = 86
+
+[output]
+dir = "output/demo"
+formats = ["prom", "opencart"]
+
+[output.prom]
+language = "uk"                          # заполнить и украинские колонки
+image_base_url = ""                      # пусто — ссылки на фото поставщика; или адрес, где лежат скачанные
+unknown_stock = "-"
+
+[output.opencart]
+image_dir = "catalog/technoopt"          # залить output/demo/images в image/catalog/technoopt/
+delimiter = ";"
+attribute_group = "Характеристики"
